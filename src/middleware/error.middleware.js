@@ -17,6 +17,10 @@ export class ApiError extends Error {
 
 /**
  * Handle specific error types and convert them to ApiError
+ * 
+ * Cette section contient des gestionnaires spécifiques pour différents types d'erreurs
+ * qui peuvent survenir dans l'API. Chaque gestionnaire convertit une erreur spécifique
+ * en instance ApiError avec un message convivial et un code d'état HTTP approprié.
  */
 const handleCastErrorDB = err => {
   const message = `Invalid ${err.path}: ${err.value}`;
@@ -41,6 +45,13 @@ const handleJWTExpiredError = () => new ApiError('Your token has expired! Please
 
 const handleBodyParserError = () => new ApiError('Invalid request body format', 400);
 
+/**
+ * Gère les erreurs de type TypeError, souvent liées à des problèmes de déstructuration
+ * ou d'accès à des propriétés de données manquantes ou mal formatées.
+ * 
+ * @param {Error} err - L'erreur TypeError à traiter
+ * @returns {ApiError} - Une erreur API formatée avec un message convivial
+ */
 const handleTypeError = err => {
   // Capture common TypeError patterns
   if (err.message.includes('Cannot destructure property') || 
@@ -52,6 +63,19 @@ const handleTypeError = err => {
 
 /**
  * Global error handling middleware
+ * 
+ * Ce middleware centralise la gestion des erreurs pour toute l'API.
+ * Il détecte le type d'erreur, la convertit en format standard,
+ * et renvoie une réponse appropriée selon l'environnement (dev/prod).
+ * 
+ * Améliorations apportées :
+ * - Gestion spécifique des erreurs de MongoDB (CastError, ValidationError)
+ * - Gestion des erreurs JWT (token invalide ou expiré)
+ * - Gestion des erreurs de parsing du corps de la requête
+ * - Gestion des TypeError (problèmes de déstructuration)
+ * - Formatage cohérent des réponses d'erreur
+ * - Messages d'erreur clairs et informatifs
+ * - Différenciation des réponses selon l'environnement
  */
 export const errorHandler = (err, req, res, next) => {
   // Default values
@@ -107,6 +131,10 @@ export const errorHandler = (err, req, res, next) => {
 
 /**
  * Middleware to handle 404 errors for undefined routes
+ * 
+ * Ce middleware capture toutes les requêtes vers des routes non définies
+ * et renvoie une réponse 404 avec un message clair et informatif.
+ * Il est placé après toutes les routes définies dans l'application.
  */
 export const notFoundHandler = (req, res, next) => {
   const error = new ApiError(`Cannot find ${req.originalUrl} on this server!`, 404);
