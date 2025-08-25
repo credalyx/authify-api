@@ -9,6 +9,14 @@ import { validateUserRegistration, isValidEmail, validatePassword } from '../uti
  */
 export const validateSignup = (req, res, next) => {
   try {
+
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Request body is missing or empty',
+      });
+    }
+    
     const { name, email, password } = req.body;
     
     // Validate user input
