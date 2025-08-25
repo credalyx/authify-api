@@ -10,10 +10,21 @@ import logger from '../utils/logger.js';
  */
 export const forgotPassword = async (req, res, next) => {
   try {
+    // Vérifier si le corps de la requête existe et n'est pas vide
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return next(new ApiError('Request body is missing or empty', 400));
+    }
+    
     const { email } = req.body;
 
     if (!email) {
       return next(new ApiError('Please provide an email address', 400));
+    }
+    
+    // Validation du format de l'email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return next(new ApiError('Please provide a valid email address', 400));
     }
 
     // Generate reset token
@@ -46,10 +57,19 @@ export const forgotPassword = async (req, res, next) => {
  */
 export const resetPasswordWithToken = async (req, res, next) => {
   try {
+    // Vérifier si le corps de la requête existe et n'est pas vide
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return next(new ApiError('Request body is missing or empty', 400));
+    }
+    
     const { token, password } = req.body;
 
     if (!token || !password) {
-      return next(new ApiError('Please provide token and new password', 400));
+      return next(new ApiError('Please provide both token and new password', 400));
+    }
+    
+    if (typeof token !== 'string' || token.trim() === '') {
+      return next(new ApiError('Invalid token format', 400));
     }
 
     // Validate password strength
@@ -79,10 +99,19 @@ export const resetPasswordWithToken = async (req, res, next) => {
  */
 export const updatePassword = async (req, res, next) => {
   try {
+    // Vérifier si le corps de la requête existe et n'est pas vide
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return next(new ApiError('Request body is missing or empty', 400));
+    }
+    
     const { currentPassword, newPassword } = req.body;
 
     if (!currentPassword || !newPassword) {
-      return next(new ApiError('Please provide current password and new password', 400));
+      return next(new ApiError('Please provide both current password and new password', 400));
+    }
+    
+    if (currentPassword === newPassword) {
+      return next(new ApiError('New password must be different from current password', 400));
     }
 
     // Validate new password strength

@@ -10,6 +10,14 @@ import { validateUserRegistration, sanitizeInput } from '../utils/validator.js';
  */
 export const signup = async (req, res, next) => {
   try {
+    
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Request body is missing or empty',
+      });
+    }
+
     // Sanitize input to prevent NoSQL injection
     const sanitizedInput = sanitizeInput(req.body);
     const { name, email, password } = sanitizedInput;
@@ -46,13 +54,24 @@ export const signup = async (req, res, next) => {
  */
 export const login = async (req, res, next) => {
   try {
+    // Vérifier si le corps de la requête existe et n'est pas vide
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return next(new ApiError('Request body is missing or empty', 400));
+    }
+    
     // Sanitize input to prevent NoSQL injection
     const sanitizedInput = sanitizeInput(req.body);
     const { email, password } = sanitizedInput;
 
     // Basic validation
     if (!email || !password) {
-      return next(new ApiError('Please provide email and password', 400));
+      return next(new ApiError('Please provide both email and password', 400));
+    }
+
+    // Validation du format de l'email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return next(new ApiError('Please provide a valid email address', 400));
     }
 
     // Login user

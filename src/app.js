@@ -2,7 +2,7 @@ import express from 'express';
 import morgan from 'morgan';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
-import { errorHandler } from './middleware/error.middleware.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import logger from './utils/logger.js';
 
 // Initialize Express app
@@ -27,11 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 
 // 404 handler
-app.use((req, res, next) => {
-  const error = new Error(`Not Found - ${req.originalUrl}`);
-  error.statusCode = 404;
-  next(error);
-});
+app.use(notFoundHandler);
 
 // Error handling middleware
 app.use(errorHandler);
