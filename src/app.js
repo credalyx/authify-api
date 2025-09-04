@@ -72,11 +72,28 @@ app.get('/', (req, res) => {
   });
 });
 
+// Middleware pour ajouter des en-têtes de sécurité spécifiques pour Swagger UI
+app.use('/api-docs', (req, res, next) => {
+  // Désactiver la politique de sécurité du contenu pour Swagger UI
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
+  );
+  next();
+});
+
 // Swagger Documentation
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   explorer: true,
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'API Authify - Documentation',
+  swaggerOptions: {
+    persistAuthorization: true,
+    displayRequestDuration: true,
+    docExpansion: 'list',
+    filter: true,
+    showExtensions: true
+  }
 }));
 
 // API Routes
