@@ -13,11 +13,19 @@
   "routes": [
     {
       "src": "/api-docs/swagger.json",
-      "dest": "src/server.js"
+      "dest": "src/server.js",
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      }
     },
     {
       "src": "/api-docs",
-      "dest": "/public/swagger.html"
+      "dest": "public/swagger.html"
+    },
+    {
+      "src": "/api-docs/(.*)",
+      "dest": "public/swagger.html"
     },
     {
       "src": "/api/(.*)",
@@ -33,7 +41,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/public/$1"
+      "dest": "public/$1"
     }
   ],
   "env": {

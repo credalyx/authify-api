@@ -19,8 +19,11 @@
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.0.0/swagger-ui-standalone-preset.js"></script>
   <script>
     window.onload = function() {
+      // Déterminer l'URL de base en fonction de l'environnement
+      const baseUrl = window.location.origin;
+      
       const ui = SwaggerUIBundle({
-        url: "/api-docs/swagger.json",
+        url: baseUrl + "/api-docs/swagger.json",
         dom_id: "#swagger-ui",
         deepLinking: true,
         presets: [
@@ -35,7 +38,8 @@
         displayRequestDuration: true,
         docExpansion: "list",
         filter: true,
-        showExtensions: true
+        showExtensions: true,
+        tryItOutEnabled: true
       });
       window.ui = ui;
     };

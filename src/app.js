@@ -1,11 +1,17 @@
 import express from 'express';
 import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import swaggerUi from 'swagger-ui-express';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import logger from './utils/logger.js';
 import swaggerSpec from './config/swagger.js';
+
+// Obtenir le chemin du répertoire actuel en ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Initialize Express app
 const app = express();
@@ -75,6 +81,17 @@ app.get('/', (req, res) => {
 // Servir les fichiers statiques du dossier public
 app.use(express.static('public'));
 
+// Configurer les en-têtes CORS pour toutes les routes
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  if (req.method === 'OPTIONS') {
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH');
+    return res.status(200).json({});
+  }
+  next();
+});
+
 // Endpoint pour servir la spécification Swagger au format JSON
 app.get('/api-docs/swagger.json', (req, res) => {
   res.setHeader('Content-Type', 'application/json');
@@ -83,7 +100,7 @@ app.get('/api-docs/swagger.json', (req, res) => {
 
 // Rediriger /api-docs vers notre fichier HTML personnalisé
 app.get('/api-docs', (req, res) => {
-  res.sendFile('swagger.html', { root: './public' });
+  res.sendFile(path.join(__dirname, '../public/swagger.html'));
 });
 
 // Rediriger /api-docs/ vers /api-docs pour la cohérence
