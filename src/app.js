@@ -72,29 +72,24 @@ app.get('/', (req, res) => {
   });
 });
 
-// Middleware pour ajouter des en-têtes de sécurité spécifiques pour Swagger UI
-app.use('/api-docs', (req, res, next) => {
-  // Désactiver la politique de sécurité du contenu pour Swagger UI
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
-  );
-  next();
+// Servir les fichiers statiques du dossier public
+app.use(express.static('public'));
+
+// Endpoint pour servir la spécification Swagger au format JSON
+app.get('/api-docs/swagger.json', (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
 });
 
-// Swagger Documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  explorer: true,
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'API Authify - Documentation',
-  swaggerOptions: {
-    persistAuthorization: true,
-    displayRequestDuration: true,
-    docExpansion: 'list',
-    filter: true,
-    showExtensions: true
-  }
-}));
+// Rediriger /api-docs vers notre fichier HTML personnalisé
+app.get('/api-docs', (req, res) => {
+  res.sendFile('swagger.html', { root: './public' });
+});
+
+// Rediriger /api-docs/ vers /api-docs pour la cohérence
+app.get('/api-docs/', (req, res) => {
+  res.redirect('/api-docs');
+});
 
 // API Routes
 app.use('/api/auth', authRoutes);
