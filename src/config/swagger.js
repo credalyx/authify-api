@@ -18,11 +18,11 @@ const options = {
     },
     servers: [
       {
-        url: 'http://localhost:4000',
+        url: process.env.URL,
         description: 'Serveur de développement',
       },
       {
-        url: 'https://authify-api.vercel.app',
+        url: process.env.PRODUCTION_URL,
         description: 'Serveur de production',
       },
     ],
